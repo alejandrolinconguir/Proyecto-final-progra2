@@ -1,7 +1,7 @@
 #Este contiene las operaciones para guardar, bsucar y consultar la info
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
+from sqlalchemy.orm import Session, selectinload
 from persistencia.modelos import Vehiculo, Estadia, Suscripcion, Pago
 
 
@@ -46,3 +46,22 @@ class Repositorio:
     def guardar_pago(self, pago: Pago):
         self.sesion.add(pago)
         return pago
+
+    def listar_vehiculos_activos(self):
+        consulta = (
+            select(Estadia)
+            .where(Estadia.salida == None)
+        )
+        return list(self.sesion.scalars(consulta).all())
+
+    def listar_estadias(self):
+        consulta = (
+            select(Estadia)
+            .options(selectinload(Estadia.pagos))
+            .order_by(Estadia.ingreso.desc())
+        )
+        return list(self.sesion.scalars(consulta).all())
+
+    def listar_pagos(self):
+        consulta = select(Pago).order_by(Pago.fecha_registro.desc())
+        return list(self.sesion.scalars(consulta).all())

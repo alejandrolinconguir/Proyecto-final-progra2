@@ -4,6 +4,7 @@
 from datetime import datetime
 from persistencia.base_datos import obtener_sesion
 from persistencia.repositorio import Repositorio
+from funcional.reportes import resumen_recaudacion
 from persistencia.modelos import Vehiculo, Estadia, Suscripcion, Pago
 from dominio.modalidades import crear_modalidad, Mensual
 from dominio.errores import ValidacionError
@@ -204,6 +205,39 @@ class ServicioEstacionamiento:
         except Exception:
             sesion.rollback()
             raise
+
+        finally:
+            sesion.close()
+
+
+    def listar_vehiculos_activos(self):
+        sesion = obtener_sesion()
+
+        try:
+            repositorio = Repositorio(sesion)
+            return repositorio.listar_vehiculos_activos()
+
+        finally:
+            sesion.close()
+
+    def listar_estadias(self):
+        sesion = obtener_sesion()
+
+        try:
+            repositorio = Repositorio(sesion)
+            return repositorio.listar_estadias()
+
+        finally:
+            sesion.close()
+
+    def obtener_reporte_recaudacion(self):
+        sesion = obtener_sesion()
+
+        try:
+            repositorio = Repositorio(sesion)
+            pagos = repositorio.listar_pagos()
+
+            return resumen_recaudacion(pagos)
 
         finally:
             sesion.close()
